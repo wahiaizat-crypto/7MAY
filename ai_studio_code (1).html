@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nur Irdina's Quest 🤍</title>
+    <!-- Pixel Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pixel-bg: #ffe4ec;
+            --pixel-pink: #ff6f91;
+            --pixel-soft: #ffc2d1;
+            --pixel-text: #4a2c2a;
+            --pixel-white: #ffffff;
+            --border: 4px solid var(--pixel-text);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            image-rendering: pixelated;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: var(--pixel-bg);
+            color: var(--pixel-text);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Scanlines Effect */
+        body::after {
+            content: " ";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.05) 50%),
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.02));
+            background-size: 100% 3px, 3px 100%;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp 5s infinite linear;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) scale(1); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        .page {
+            position: absolute;
+            width: 90%;
+            max-width: 400px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px;
+            background: var(--pixel-white);
+            border: var(--border);
+            box-shadow: 8px 8px 0px var(--pixel-text);
+            z-index: 10;
+            text-align: center;
+        }
+
+        .page.active { display: flex; animation: pressIn 0.3s ease; }
+
+        @keyframes pressIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--pixel-pink);
+            margin-bottom: 20px;
+        }
+
+        p { font-size: 1.4rem; margin-bottom: 15px; line-height: 1.3; }
+
+        .pixel-img {
+            width: 120px;
+            height: 120px;
+            border: var(--border);
+            margin-bottom: 15px;
+            background: var(--pixel-soft);
+            object-fit: cover;
+            aspect-ratio: 1/1;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .gallery-item {
+            width: 100%;
+            aspect-ratio: 1/1;
+            border: 2px solid var(--pixel-text);
+            object-fit: cover;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: var(--border);
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            outline: none;
+            text-align: center;
+        }
+
+        button {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            padding: 15px 20px;
+            background: var(--pixel-pink);
+            color: white;
+            border: var(--border);
+            box-shadow: 4px 4px 0px var(--pixel-text);
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--pixel-text); }
+
+        .error { color: #ff0000; font-size: 1rem; margin-top: 10px; min-height: 20px; }
+
+        .memory-box { 
+            width: 100%; 
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            justify-items: center;
+        }
+        .mem-option { 
+            width: 100%; 
+            aspect-ratio: 1/1;
+            border: 3px solid var(--pixel-text); 
+            cursor: pointer; 
+            object-fit: cover;
+        }
+
+        .promise-list {
+            text-align: left;
+            list-style: none;
+            font-size: 1.2rem;
+            width: 100%;
+        }
+
+        .promise-list li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .promise-list li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: var(--pixel-pink);
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            top: 6px;
+        }
+
+        .music-bar {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            background: var(--pixel-text);
+            color: var(--pixel-bg);
+            padding: 8px;
+            font-family: 'VT323', monospace;
+            z-index: 100;
+            text-align: center;
+            border: 2px solid var(--pixel-pink);
+            display: none;
+        }
+
+        .fade-line { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="heart-container"></div>
+
+    <!-- PAGE 1: LOGIN -->
+    <section id="page1" class="page active">
+        <img src="login_pic.jpg" class="pixel-img">
+        <h1>LEVEL 1:<br>AUTHENTICATION</h1>
+        <p>“it’s the name that stays quietly between my first and last”</p>
+        <input type="text" id="passInput" placeholder="ENTER PASSWORD...">
+        <div id="loginError" class="error"></div>
+        <button onclick="checkPass()">[ UNLOCK ]</button>
+    </section>
+
+    <!-- PAGE 2: WELCOME -->
+    <section id="page2" class="page">
+        <img src="welcome_pic.jpg" class="pixel-img">
+        <h1>ACCESS GRANTED!</h1>
+        <div id="welcomeLines">
+            <p class="fade-line">Password correct ✅</p>
+            <p class="fade-line">Entrance to my heart... accepted 🤍</p>
+            <p class="fade-line" style="font-family:'Press Start 2P'; font-size:10px; color: var(--pixel-pink);">HI IRDINA!!!</p>
+            <p class="fade-line" style="font-size: 1rem;">(You already belong here.)</p>
+        </div>
+        <button onclick="nextPage(3)">[ CONTINUE ]</button>
+    </section>
+
+    <!-- PAGE 3: PICK YOUR BOYFRIEND -->
+    <section id="page3" class="page">
+        <h1>QUEST: PICK YOUR BOYFRIEND</h1>
+        <p>Which one is your favorite?</p>
+        <div class="memory-box">
+            <img src="pic1.jpg" class="mem-option" onclick="checkMem(true)">
+            <img src="pic2.jpg" class="mem-option" onclick="checkMem(false)">
+            <img src="pic3.jpg" class="mem-option" onclick="checkMem(false)">
+        </div>
+        <div id="memError" class="error"></div>
+    </section>
+
+    <!-- PAGE 4: BIRTHDAY -->
+    <section id="page4" class="page">
+        <h1>HAPPY BIRTHDAY! 🎂</h1>
+        <p>“And He placed between you affection and mercy”</p>
+        <p style="font-size: 1.1rem; color: var(--pixel-pink);">(Qur’an 30:21)</p>
+        <p>I pray your life is filled with happiness and peace.</p>
+        <button onclick="nextPage(5)">[ NEXT ]</button>
+    </section>
+
+    <!-- PAGE 5: GALLERY -->
+    <section id="page5" class="page">
+        <h1>OUR GALLERY</h1>
+        <div class="gallery-grid">
+            <img src="gallery1.jpg" class="gallery-item">
+            <img src="gallery2.jpg" class="gallery-item">
+            <img src="gallery3.jpg" class="gallery-item">
+            <img src="gallery4.jpg" class="gallery-item">
+        </div>
+        <p style="font-size: 1.1rem; margin-top: 10px;">“I will keep loving you for eternity.”</p>
+        <button onclick="nextPage(6)">[ NEXT ]</button>
+    </section>
+
+    <!-- NEW PAGE 6: MOMMY SECTION -->
+    <section id="page6" class="page">
+        <h1>LEVEL: SPECIAL SURPRISE</h1>
+        <img src="mommy_pic.jpg" class="pixel-img" style="width: 180px; height: 180px;">
+        <p style="font-family:'Press Start 2P'; font-size: 11px; color: var(--pixel-pink); line-height: 1.8;">
+            HAPPY BIRTHDAY TO MOMMY FROM US ❤️
+        </p>
+        <button onclick="nextPage(7)">[ NEXT ]</button>
+    </section>
+
+    <!-- PAGE 7: PROMISES -->
+    <section id="page7" class="page">
+        <h1>MY PROMISES TO YOU:</h1>
+        <ul class="promise-list">
+            <li>I will protect your peace</li>
+            <li>I will speak with kindness</li>
+            <li>I will never hurt you with your past</li>
+            <li>I will give you attention, not silence</li>
+            <li>I will respect your independence</li>
+            <li>I will care for you gently</li>
+        </ul>
+        <button onclick="nextPage(8)">[ NEXT ]</button>
+    </section>
+
+    <!-- PAGE 8: DANDELION -->
+    <section id="page8" class="page">
+        <h1>ITEM: DANDELION 🌼</h1>
+        <p>Do you know what flower resembles you the most?</p>
+        <p style="color: var(--pixel-pink); font-family: 'Press Start 2P'; font-size: 10px;">A DANDELION.</p>
+        <p>Even in harsh conditions, it still grows beautifully.</p>
+        <button onclick="nextPage(9)">[ FINAL ]</button>
+    </section>
+
+    <!-- PAGE 9: FINAL -->
+    <section id="page9" class="page">
+        <h1>GAME CLEAR! 🏆</h1>
+        <p style="font-family:'Press Start 2P'; font-size: 11px; color: var(--pixel-pink);">I LOVE YOU THE MOST, NUR IRDINA 🤍</p>
+        <p>I will always choose you.</p>
+        <p style="font-size: 3rem; margin: 10px 0;">💍</p>
+        <p style="font-size: 0.8rem; opacity: 0.7;">[ FOREVER & ALWAYS ]</p>
+    </section>
+
+    <div class="music-bar" id="musicBar">🎵 BGM: Dandelions - Ruth B.</div>
+    <audio id="bgMusic" loop><source src="dandelions.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        function checkPass() {
+            const input = document.getElementById('passInput').value.trim().toUpperCase();
+            if (input === 'ZUL') {
+                startBGM();
+                nextPage(2);
+            } else {
+                document.getElementById('loginError').innerText = "TRY AGAIN SAYANG 🤍";
+            }
+        }
+
+        function nextPage(num) {
+            const current = document.querySelector('.page.active');
+            const next = document.getElementById('page' + num);
+            current.style.display = 'none';
+            current.classList.remove('active');
+            next.style.display = 'flex';
+            next.classList.add('active');
+
+            if (num === 2) {
+                const lines = document.querySelectorAll('#welcomeLines .fade-line');
+                lines.forEach((line, i) => {
+                    setTimeout(() => { line.style.display = 'block'; }, i * 800);
+                });
+            }
+        }
+
+        function checkMem(isCorrect) {
+            if (isCorrect) nextPage(4);
+            else document.getElementById('memError').innerText = "TRY AGAIN SAYANG 🤍";
+        }
+
+        function startBGM() {
+            const music = document.getElementById('bgMusic');
+            music.play().catch(() => {});
+            document.getElementById('musicBar').style.display = 'block';
+        }
+
+        function createHearts() {
+            const container = document.getElementById('heart-container');
+            setInterval(() => {
+                const h = document.createElement('div');
+                h.className = 'heart';
+                h.innerText = ['❤️', '💖', '🤍', '🌸'][Math.floor(Math.random() * 4)];
+                h.style.left = Math.random() * 100 + 'vw';
+                h.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                container.appendChild(h);
+                setTimeout(() => h.remove(), 6000);
+            }, 600);
+        }
+
+        createHearts();
+        document.getElementById('passInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPass();
+        });
+    </script>
+</body>
+</html>
